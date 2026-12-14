@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SILVIOR - Transactions</title>
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0B0F17; color: #F8FAFC; }
+    .head { display: flex; align-items: center; gap: 12px; background: #131A26; border-bottom: 1px solid #273549; padding: 12px 24px; }
+    .brand-name { color: white; font-size: 24px; font-weight: 600; letter-spacing: 1px; }
+    nav { display: flex; gap: 20px; margin-left: 30px; }
+    nav a { color: #94A3B8; text-decoration: none; font-weight: 500; }
+    nav a.active { color: #10B981; font-weight: 600; }
+    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .card { background: #131A26; border: 1px solid #273549; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+    .form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    input, select, button { padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #1E293B; color: #F8FAFC; font-size: 15px; }
+    input { flex: 1; min-width: 150px; }
+    button.add-btn { background: #10B981; color: #0B0F17; font-weight: 700; border: none; cursor: pointer; }
+    button.add-btn:hover { background: #059669; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #1E293B; }
+    .tx-item:last-child { border-bottom: none; }
+    .del-btn { background: transparent; border: none; color: #F43F5E; cursor: pointer; font-size: 16px; margin-left: 12px; }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <div class="brand-name">SILVIOR</div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="transaction.html" class="active">Transactions</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h3>Add New Transaction</h3>
+      <div class="form-row">
+        <select id="txType">
+          <option value="expense">Expense (-)</option>
+          <option value="income">Income (+)</option>
+        </select>
+        <input type="text" id="txTitle" placeholder="Title (e.g. Groceries, Salary)">
+        <input type="number" id="txAmount" placeholder="Amount (Rs.)">
+        <button class="add-btn" onclick="addTransaction()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 12px;">Recent History</h3>
+      <div id="txList"></div>
+    </div>
+  </div>
+
+  <script>
+    let transactions = JSON.parse(localStorage.getItem("silvior_tx")) || [];
+
+    function renderTransactions() {
+      const list = document.getElementById("txList");
+      list.innerHTML = transactions.length ? "" : "<p style='color:#64748B;'>No transactions yet. Add one above!</p>";
+
+      let totalInc = 0;
+      let totalExp = 0;
+
+      transactions.forEach((tx, index) => {
+        if (tx.type === "income") totalInc += tx.amount;
+        else totalExp += tx.amount;
+
+        const color = tx.type === "income" ? "#10B981" : "#F43F5E";
+        const sign = tx.type === "income" ? "+" : "-";
+
+        list.innerHTML += `
+          <div class="tx-item">
+            <div>
+              <strong>${tx.title}</strong>
+              <p style="font-size: 12px; color: #94A3B8;">${tx.date}</p>
+            </div>
+            <div>
+              <span style="color: ${color}; font-weight: 700;">${sign} Rs. ${tx.amount}</span>
+              <button class="del-btn" onclick="deleteTx(${index})"><i class="fa fa-trash"></i></button>
+            </div>
+          </div>
+        `;
+      });
+
+      // Sync totals back to Dashboard automatically!
+      if (transactions.length > 0) {
+        localStorage.setItem("silvior_income", totalInc);
+        localStorage.setItem("silvior_expenses", totalExp);
+      }
+    }
+
+    function addTransaction() {
+      const type = document.getElementById("txType").value;
+      const title = document.getElementById("txTitle").value.trim();
+      const amount = Number(document.getElementById("txAmount").value);
+
+      if (!title || amount <= 0) return alert("Please enter a valid title and amount.");
+
+      transactions.unshift({
+        type,
+        title,
+        amount,
+        date: new Date().toLocaleDateString()
+      });
+
+      localStorage.setItem("silvior_tx", JSON.stringify(transactions));
+      document.getElementById("txTitle").value = "";
+      document.getElementById("txAmount").value = "";
+      renderTransactions();
+    }
+
+    function deleteTx(index) {
+      transactions.splice(index, 1);
+      localStorage.setItem("silvior_tx", JSON.stringify(transactions));
+      renderTransactions();
+    }
+
+    renderTransactions();
+  </script>
+</body>
+</html>

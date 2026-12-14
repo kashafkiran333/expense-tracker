@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SILVIOR - Profile</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0B0F17; color: #F8FAFC; }
+    .head { display: flex; align-items: center; gap: 12px; background: #131A26; border-bottom: 1px solid #273549; padding: 12px 24px; }
+    .brand-name { color: white; font-size: 24px; font-weight: 600; letter-spacing: 1px; }
+    nav { display: flex; gap: 20px; margin-left: 30px; }
+    nav a { color: #94A3B8; text-decoration: none; font-weight: 500; }
+    nav a.active { color: #10B981; font-weight: 600; }
+    .card { max-width: 500px; margin: 40px auto; background: #131A26; border: 1px solid #273549; border-radius: 14px; padding: 28px; text-align: center; }
+    .avatar-large { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid #10B981; margin-bottom: 16px; background: #1E293B; }
+    .field { text-align: left; margin-bottom: 16px; }
+    label { display: block; font-size: 12px; color: #94A3B8; margin-bottom: 6px; font-weight: 700; }
+    input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #1E293B; color: #F8FAFC; font-size: 15px; }
+    .btn { width: 100%; padding: 11px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .save-btn { background: #10B981; color: #0B0F17; }
+    .reset-btn { background: #1E293B; color: #F43F5E; border: 1px solid #F43F5E; }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <div class="brand-name">SILVIOR</div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="transaction.html">Transactions</a>
+      <a href="profile.html" class="active">Profile</a>
+    </nav>
+  </header>
+
+  <div class="card">
+    <img id="largeAvatar" class="avatar-large" src="" alt="User">
+    <h2 id="displayName" style="margin-bottom: 20px;">SILVIOR User</h2>
+
+    <div class="field">
+      <label>YOUR NAME</label>
+      <input type="text" id="nameInput" placeholder="Enter your name">
+    </div>
+
+    <div class="field">
+      <label>CURRENCY SYMBOL</label>
+      <input type="text" value="Rs. (PKR)" disabled>
+    </div>
+
+    <button class="btn save-btn" onclick="saveProfile()">Save Profile</button>
+    <button class="btn reset-btn" onclick="resetAll()">Reset All Tracker Data</button>
+  </div>
+
+  <script>
+    const savedPhoto = localStorage.getItem("silvior_profile_pic");
+    if (savedPhoto) document.getElementById("largeAvatar").src = savedPhoto;
+
+    const savedName = localStorage.getItem("silvior_username");
+    if (savedName) {
+      document.getElementById("displayName").textContent = savedName;
+      document.getElementById("nameInput").value = savedName;
+    }
+
+    function saveProfile() {
+      const name = document.getElementById("nameInput").value.trim();
+      if (name) {
+        localStorage.setItem("silvior_username", name);
+        document.getElementById("displayName").textContent = name;
+        alert("Profile saved!");
+      }
+    }
+
+    function resetAll() {
+      if (confirm("Clear all income, expenses, and transactions?")) {
+        localStorage.removeItem("silvior_income");
+        localStorage.removeItem("silvior_expenses");
+        localStorage.removeItem("silvior_tx");
+        alert("All data reset! Returning to Dashboard.");
+        window.location.href = "index.html";
+      }
+    }
+  </script>
+</body>
+</html>
